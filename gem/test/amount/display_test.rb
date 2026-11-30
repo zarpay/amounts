@@ -81,6 +81,39 @@ class AmountDisplayTest < Minitest::Test
     assert_equal BigDecimal("-120"), Amount::Display.round(BigDecimal("-129"), -1, :floor)
   end
 
+  # Fixed-point output is written from the exact digits, never through a
+  # Float, which shows noise past ~16 significant digits.
+
+  def test_fixed_pads_to_the_given_places
+    assert_equal "1.50", Amount::Display.fixed(BigDecimal("1.5"), 2)
+  end
+
+  def test_fixed_keeps_eighteen_places_exact
+    assert_equal "34.990000000000000000", Amount::Display.fixed(BigDecimal("34.99"), 18)
+  end
+
+  def test_fixed_with_no_places_writes_the_whole_part
+    assert_equal "120", Amount::Display.fixed(BigDecimal("120"), 0)
+  end
+
+  def test_fixed_keeps_the_sign
+    assert_equal "-1.50", Amount::Display.fixed(BigDecimal("-1.5"), 2)
+  end
+
+  def test_fixed_never_writes_negative_zero
+    assert_equal "0.00", Amount::Display.fixed(BigDecimal("-0.001"), 2)
+  end
+
+  def test_formatted_is_exact_at_eighteen_decimals
+    Amount.register :BUSDT, decimals: 18, display_symbol: "USDT", display_position: :suffix
+    assert_equal "34.990000000000000000", Amount.new(34_990_000_000_000_000_000, :BUSDT, from: :atomic).formatted
+  end
+
+  def test_ui_is_exact_at_eighteen_decimals
+    Amount.register :BUSDT, decimals: 18, display_symbol: "USDT", display_position: :suffix
+    assert_equal "34.99", Amount.new(34_990_000_000_000_000_000, :BUSDT, from: :atomic).ui(decorated: false, trim_zeros: true)
+  end
+
   # name => [expected, value, symbol]
   {
     "usdc" => ["1.50", "1.5", :USDC],

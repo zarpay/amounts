@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `Amount::Display.fixed(value, decimals)` writes a BigDecimal with exactly
+  `decimals` places from its exact digits.
+
+### Fixed
+
+- `formatted`, `ui` and `to_s` no longer show Float noise at high precision.
+  They formatted with `format("%.Nf")`, which converts to a Float, so an
+  18-decimal type printed 34.99 as `34.990000000000001990` (and
+  `ui(trim_zeros: true)` as `34.99000000000000199`). They now write the exact
+  digits through `Display.fixed`. Types with up to ~15 significant digits
+  printed correctly before and are unchanged.
+
 ## 0.3.1 - 2026-11-15
 
 ### Added

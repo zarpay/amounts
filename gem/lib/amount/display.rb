@@ -21,6 +21,20 @@ class Amount
       (value.negative? ? -magnitude : magnitude) / factor
     end
 
+    # Writes `value` with exactly `decimals` places, as `format("%.Nf")`
+    # would, but from the exact digits: `format` converts to a Float, which
+    # shows noise past ~16 significant digits (18-decimal 34.99 printed as
+    # "34.990000000000001990"). Digits past `decimals` are cut, so round
+    # first. Never writes a negative zero.
+    # @param value [BigDecimal]
+    # @param decimals [Integer]
+    # @return [String]
+    def self.fixed(value, decimals)
+      whole, fraction = value.abs.to_s("F").split(".")
+      digits = decimals.positive? ? "#{whole}.#{fraction.ljust(decimals, "0")[0, decimals]}" : whole
+      value.negative? && digits.match?(/[1-9]/) ? "-#{digits}" : digits
+    end
+
     # @param amount [Amount]
     def initialize(amount)
       @amount = amount
@@ -29,7 +43,7 @@ class Amount
 
     # @return [String]
     def formatted
-      format("%.#{@entry.decimals}f", @amount.decimal)
+      self.class.fixed(@amount.decimal, @entry.decimals)
     end
 
     # @param unit [Symbol, nil]
@@ -140,7 +154,7 @@ class Amount
     end
 
     def format_number(value, decimals, trim, locale = nil)
-      str = format("%.#{decimals}f", value)
+      str = self.class.fixed(value, decimals)
       str = str.sub(/(\.\d*?)0+\z/, '\1').chomp('.') if trim
       locale ? Locale.apply(str, locale) : str
     end

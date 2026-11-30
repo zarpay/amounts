@@ -89,7 +89,7 @@ class Amount
     end
 
     # Rewrites a plain "-1234.50" style number with the locale's characters.
-    # @param str [String] output of `format("%.Nf", value)`
+    # @param str [String] output of {Display.fixed}
     # @return [String]
     def apply(str, locale)
       fmt = number_format(locale)
